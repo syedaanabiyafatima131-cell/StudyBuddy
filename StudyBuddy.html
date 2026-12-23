@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#6d5ce7">
+<title>StudyBuddy</title>
+<style>
+:root{--ink:#25233a;--muted:#77758b;--purple:#6d5ce7;--lav:#f0edff;--bg:#f8f7fc;--line:#ebe9f3;--green:#23845b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink)}
+header{background:linear-gradient(135deg,#6d5ce7,#9587f4);color:white;padding:22px 18px 25px;border-radius:0 0 25px 25px}
+header small{opacity:.85}h1{margin:5px 0;font-size:27px}header p{margin:4px 0 0;font-size:14px;opacity:.9}
+main{max-width:760px;margin:auto;padding:16px 14px 90px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:-4px}
+.stat,.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:13px;box-shadow:0 3px 12px #33276608}
+.stat b{display:block;font-size:21px}.stat span{font-size:11px;color:var(--muted)}
+nav{position:sticky;top:0;z-index:5;background:#f8f7fcf2;backdrop-filter:blur(8px);display:flex;gap:7px;overflow:auto;padding:12px 0}
+nav button{border:0;border-radius:20px;padding:9px 13px;background:#eae7f8;color:#514b70;white-space:nowrap;font-weight:650}
+nav button.active{background:var(--purple);color:white}
+h2{font-size:19px;margin:18px 0 10px}.muted{color:var(--muted);font-size:13px}.panel{margin:10px 0}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid #dedbea;border-radius:11px;background:white;color:var(--ink);font:inherit;margin:5px 0}
+textarea{min-height:70px;resize:vertical}button.primary{background:var(--purple);color:white;border:0;border-radius:11px;padding:11px 15px;font-weight:700;margin-top:5px}
+button.light{background:var(--lav);color:#5549bd;border:0;border-radius:10px;padding:8px 10px;font-weight:650}
+button.danger{background:#fff0f0;color:#b64242;border:0;border-radius:9px;padding:7px 9px}
+.item{display:flex;gap:9px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}.item .grow{flex:1;min-width:0}.item strong{display:block;font-size:14px;overflow-wrap:anywhere}.item small{color:var(--muted)}
+.done{text-decoration:line-through;color:#999}
+.hidden{display:none!important}.empty{padding:16px;text-align:center;color:var(--muted);font-size:13px}
+.progress{height:9px;background:#eeeaf8;border-radius:20px;overflow:hidden;margin:8px 0}.progress i{display:block;height:100%;background:var(--purple);border-radius:20px}
+label{font-size:12px;color:var(--muted);font-weight:650}
+footer{text-align:center;color:var(--muted);font-size:11px;margin:24px 0}
+@media(min-width:600px){main{padding-left:22px;padding-right:22px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}}
+</style>
+</head>
+<body>
+<header><small>YOUR LITTLE SPACE TO STAY ORGANIZED</small><h1>📚 StudyBuddy</h1><p>Small steps today, stronger progress tomorrow.</p></header>
+<main>
+<section class="stats">
+ <div class="stat"><b id="taskCount">0</b><span>Tasks left</span></div>
+ <div class="stat"><b id="examCount">0</b><span>Upcoming exams</span></div>
+ <div class="stat"><b id="doneCount">0</b><span>Tasks completed</span></div>
+</section>
+<nav id="nav">
+ <button class="active" data-tab="home">Home</button><button data-tab="tasks">Homework</button><button data-tab="exams">Exams</button><button data-tab="timetable">Timetable</button><button data-tab="flashcards">Flashcards</button><button data-tab="progress">Progress</button>
+</nav>
+<section id="home" class="tab">
+ <h2>Welcome back! 🌷</h2><p class="muted">Here's your study overview.</p>
+ <div class="grid2"><div class="panel"><b>Today's focus</b><p class="muted" id="todayText">Add a homework task to get started.</p></div><div class="panel"><b>Study tip</b><p class="muted">Try 25 minutes of focused study, then take a short break.</p></div></div>
+ <h2>Next exams</h2><div class="panel" id="homeExams"><div class="empty">No exams added yet.</div></div>
+ <h2>Homework to do</h2><div class="panel" id="homeTasks"><div class="empty">You're all caught up!</div></div>
+</section>
+<section id="tasks" class="tab hidden">
+ <h2>Homework tracker</h2><div class="panel">
+ <label>Task name</label><input id="taskName" placeholder="e.g. Maths exercise 4.1">
+ <div class="row"><div><label>Subject</label><input id="taskSubject" placeholder="Maths"></div><div><label>Due date</label><input id="taskDate" type="date"></div></div>
+ <button class="primary" onclick="addTask()">＋ Add homework</button></div>
+ <div class="panel" id="taskList"><div class="empty">No homework yet.</div></div>
+</section>
+<section id="exams" class="tab hidden">
+ <h2>Exam countdown</h2><div class="panel">
+ <label>Exam or test name</label><input id="examName" placeholder="e.g. Biology test">
+ <div class="row"><div><label>Subject</label><input id="examSubject" placeholder="Biology"></div><div><label>Exam date</label><input id="examDate" type="date"></div></div>
+ <button class="primary" onclick="addExam()">＋ Add exam</button></div>
+ <div id="examList" class="panel"><div class="empty">No exams added yet.</div></div>
+</section>
+<section id="timetable" class="tab hidden">
+ <h2>My study timetable</h2><div class="panel">
+ <label>Day</label><select id="slotDay"><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option></select>
+ <label>Time</label><input id="slotTime" placeholder="e.g. 5:00–5:30 pm">
+ <label>Subject / activity</label><input id="slotSubject" placeholder="e.g. Revise Chemistry">
+ <button class="primary" onclick="addSlot()">＋ Add study session</button></div>
+ <div id="slotList" class="panel"><div class="empty">Add your first study session.</div></div>
+</section>
+<section id="flashcards" class="tab hidden">
+ <h2>Revision flashcards</h2><div class="panel">
+ <label>Question / front</label><textarea id="cardQ" placeholder="What is photosynthesis?"></textarea>
+ <label>Answer / back</label><textarea id="cardA" placeholder="Write a short answer..."></textarea>
+ <button class="primary" onclick="addCard()">＋ Save flashcard</button></div>
+ <div id="cardList"></div>
+</section>
+<section id="progress" class="tab hidden">
+ <h2>My progress</h2><div class="panel"><b>Homework completion</b><div class="progress"><i id="progressBar" style="width:0%"></i></div><p class="muted" id="progressText">0% completed (0 of 0 tasks)</p></div>
+ <div class="panel"><b>Subject progress</b><p class="muted">Add a subject goal and update its completed percentage.</p>
+ <label>Subject</label><input id="progSubject" placeholder="e.g. English">
+ <label>Percentage completed (0–100)</label><input id="progValue" type="number" min="0" max="100" placeholder="e.g. 40">
+ <button class="primary" onclick="addProgress()">＋ Save progress</button><div id="progressList"></div></div>
+</section>
+<footer>Your information is saved on this device in this browser. It is not synced to other devices.</footer>
+</main>
+<script>
+const KEY='studybuddy_phone_v1';
+let data={tasks:[],exams:[],slots:[],cards:[],progress:[]};
+try{data={...data,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}
+const save=()=>{localStorage.setItem(KEY,JSON.stringify(data));render()};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function show(tab){document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('hidden',x.id!==tab));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===tab))}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.tab));
+function addTask(){let n=taskName.value.trim();if(!n)return alert('Please enter a task name.');data.tasks.push({id:Date.now(),name:n,subject:taskSubject.value.trim(),date:taskDate.value,done:false});taskName.value='';taskSubject.value='';taskDate.value='';save()}
+function toggleTask(id){let t=data.tasks.find(x=>x.id===id);if(t)t.done=!t.done;save()}
+function del(arr,id){data[arr]=data[arr].filter(x=>x.id!==id);save()}
+function addExam(){let n=examName.value.trim();if(!n||!examDate.value)return alert('Add the exam name and date.');data.exams.push({id:Date.now(),name:n,subject:examSubject.value.trim(),date:examDate.value});examName.value='';examSubject.value='';examDate.value='';save()}
+function addSlot(){let s=slotSubject.value.trim();if(!s)return alert('Enter a subject or activity.');data.slots.push({id:Date.now(),day:slotDay.value,time:slotTime.value.trim(),subject:s});slotTime.value='';slotSubject.value='';save()}
+function addCard(){let q=cardQ.value.trim(),a=cardA.value.trim();if(!q||!a)return alert('Add both question and answer.');data.cards.push({id:Date.now(),q,a,open:false});cardQ.value='';cardA.value='';save()}
+function flip(id){let c=data.cards.find(x=>x.id===id);c.open=!c.open;render()}
+function addProgress(){let s=progSubject.value.trim(),v=Number(progValue.value);if(!s||progValue.value===''||v<0||v>100)return alert('Enter a subject and a percentage from 0 to 100.');data.progress=data.progress.filter(x=>x.subject.toLowerCase()!==s.toLowerCase());data.progress.push({subject:s,value:v});progSubject.value='';progValue.value='';save()}
+function days(d){let diff=Math.ceil((new Date(d+'T00:00:00')-new Date(new Date().toDateString()))/86400000);return diff<0?'Past date':diff===0?'Today':diff+' days left'}
+function render(){
+ let left=data.tasks.filter(t=>!t.done).length,done=data.tasks.filter(t=>t.done).length;
+ taskCount.textContent=left;doneCount.textContent=done;examCount.textContent=data.exams.filter(e=>e.date>=new Date().toISOString().slice(0,10)).length;
+ todayText.textContent=left?`You have ${left} homework task${left===1?'':'s'} to complete.`:'Add a homework task to plan your day.';
+ const taskHTML=(t)=>`<div class="item"><input style="width:auto;margin:0" type="checkbox" ${t.done?'checked':''} onchange="toggleTask(${t.id})"><div class="grow"><strong class="${t.done?'done':''}">${esc(t.name)}</strong><small>${esc(t.subject||'No subject')} ${t.date?'· Due '+esc(t.date):''}</small></div><button class="danger" onclick="del('tasks',${t.id})">Delete</button></div>`;
+ taskList.innerHTML=data.tasks.length?data.tasks.map(taskHTML).join(''):'<div class="empty">No homework yet.</div>';
+ homeTasks.innerHTML=data.tasks.filter(t=>!t.done).slice(0,4).map(taskHTML).join('')||'<div class="empty">You’re all caught up!</div>';
+ let exams=[...data.exams].sort((a,b)=>a.date.localeCompare(b.date));
+ const examHTML=e=>`<div class="item"><div class="grow"><strong>${esc(e.name)} — ${esc(e.subject||'')}</strong><small>${esc(e.date)} · ${days(e.date)}</small></div><button class="danger" onclick="del('exams',${e.id})">Delete</button></div>`;
+ examList.innerHTML=exams.map(examHTML).join('')||'<div class="empty">No exams added yet.</div>';
+ homeExams.innerHTML=exams.slice(0,3).map(examHTML).join('')||'<div class="empty">No exams added yet.</div>';
+ slotList.innerHTML=data.slots.length?data.slots.map(s=>`<div class="item"><div class="grow"><strong>${esc(s.day)} · ${esc(s.subject)}</strong><small>${esc(s.time||'Time not set')}</small></div><button class="danger" onclick="del('slots',${s.id})">Delete</button></div>`).join(''):'<div class="empty">Add your first study session.</div>';
+ cardList.innerHTML=data.cards.map(c=>`<div class="panel"><b>${esc(c.q)}</b><p class="muted">${c.open?esc(c.a):'Answer hidden — try to remember it first.'}</p><div class="row"><button class="light" onclick="flip(${c.id})">${c.open?'Hide answer':'Show answer'}</button><button class="danger" onclick="del('cards',${c.id})">Delete</button></div></div>`).join('')||'<div class="empty">No flashcards yet.</div>';
+ let pct=data.tasks.length?Math.round(done/data.tasks.length*100):0;progressBar.style.width=pct+'%';progressText.textContent=`${pct}% completed (${done} of ${data.tasks.length} tasks)`;
+ progressList.innerHTML=data.progress.map(p=>`<div class="item"><div class="grow"><strong>${esc(p.subject)}</strong><div class="progress"><i style="width:${p.value}%"></i></div><small>${p.value}% completed</small></div><button class="danger" onclick="data.progress=data.progress.filter(x=>x.subject!==${JSON.stringify(p.subject)});save()">Delete</button></div>`).join('');
+}
+render();
+</script>
+</body></html>
